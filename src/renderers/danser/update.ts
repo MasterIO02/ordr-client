@@ -2,6 +2,7 @@ import inquirer from "inquirer"
 import fs from "fs"
 import downloadFile from "../../util/download_file"
 import extractFile from "../../util/extract_file"
+import { isEphemeral } from "../../util/ephemeral"
 
 /**
  * @description Update or install danser
@@ -16,13 +17,16 @@ export default async function updateDanser(version: string) {
         filename = `danser-${version}-linux.zip`
     }
 
-    let { confirmed }: { confirmed: boolean } = await inquirer.prompt({
-        name: "confirmed",
-        type: "confirm",
-        message: "WARNING: a danser update needs to be made. The o!rdr client will now download external non MIT-licensed binaries. Do you want to proceed?",
-        default: true
-    })
-    if (!confirmed) return process.exit(0)
+    // if we're in ephemeral mode skip the confirmation prompt because danser update will run non-interactively
+    if (!isEphemeral) {
+        let { confirmed }: { confirmed: boolean } = await inquirer.prompt({
+            name: "confirmed",
+            type: "confirm",
+            message: "WARNING: a danser update needs to be made. The o!rdr client will now download external non MIT-licensed binaries. Do you want to proceed?",
+            default: true
+        })
+        if (!confirmed) return process.exit(0)
+    }
 
     let output = "bins/danser"
 
