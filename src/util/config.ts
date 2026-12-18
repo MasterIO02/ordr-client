@@ -155,19 +155,21 @@ function readEphemeralConfig(): TConfig {
 }
 
 /**
- * @description Overwrite the current config.json file by a new one
- * @param config The new config to write, will be checked for validity before overwriting
+ * @description Overwrite the current config.json file by a new one and update the in-memory config
+ * @param newConfig The new config to write, will be checked for validity before overwriting
  */
-export async function writeConfig(config: object): Promise<void> {
+export async function writeConfig(newConfig: object): Promise<void> {
+    let parsedConfig: TConfig
     try {
-        ConfigSchema.parse(config)
+        parsedConfig = ConfigSchema.parse(newConfig)
     } catch (err) {
         console.error("Tried to overwrite config.json file by an invalid config", err)
         return
     }
 
     // at this point the config we want to push is valid
-    fs.writeFileSync("config.json", JSON.stringify(config, null, 2), { encoding: "utf-8" })
+    config = parsedConfig
+    fs.writeFileSync("config.json", JSON.stringify(parsedConfig, null, 2), { encoding: "utf-8" })
 }
 
 /**
